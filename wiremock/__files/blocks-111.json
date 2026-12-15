@@ -1,0 +1,34 @@
+[
+  {
+    "id": 1,
+    "parent": "111",
+    "name": "ORION-43749884-001",
+    "order": 1,
+    "macAddres": 1001,
+    "serverType": 3,
+    "blockStatus": 1,
+    "street": "Дружбы",
+    "house": "5",
+    "door": "1",
+    "blockInfo": "Лифт № 1",
+    "liftInfo": "ORION",
+    "notes": "",
+    "phone": ""
+  },
+  {
+    "id": 6,
+    "parent": "111",
+    "name": "BR-001",
+    "order": 2,
+    "macAddres": 1006,
+    "serverType": 3,
+    "blockStatus": 1,
+    "street": "Дружбы",
+    "house": "5",
+    "door": "1",
+    "blockInfo": "Лифт № 6",
+    "liftInfo": "OTIS Gen2",
+    "notes": "",
+    "phone": ""
+  }
+]

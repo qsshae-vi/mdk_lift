@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/okean4-server/v1/rootGroup",
+    "basicAuthCredentials": {
+      "username": "test",
+      "password": "test"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "bodyFileName": "root-group.json"
+  }
+}

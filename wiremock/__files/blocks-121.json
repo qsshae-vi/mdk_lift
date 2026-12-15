@@ -1,0 +1,23 @@
+{
+  "name": "blocks-121",
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/okean4-server/v1/blocks",
+    "basicAuthCredentials": {
+      "username": "test",
+      "password": "test"
+    },
+    "queryParameters": {
+      "parent": {
+        "equalTo": "121"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "bodyFileName": "blocks-121.json"
+  }
+}
