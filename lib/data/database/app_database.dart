@@ -45,6 +45,9 @@ LazyDatabase _openConnection() {
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
+  // БД в оперативной памяти для автотестов
+  AppDatabase.forTesting() : super(NativeDatabase.memory());
+
   int get schemaVersion => 1;
 
   @override

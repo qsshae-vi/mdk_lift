@@ -32,6 +32,7 @@ app.*.map.json
 /android/app/debug/
 /android/app/profile/
 /android/app/release/
+/android/build/
 
 # WireMock
 /wiremock/*.jar
@@ -42,3 +43,6 @@ app.*.map.json
 # Allure
 /allure-results/
 /allure-report/
+
+# CI
+/ui-failed

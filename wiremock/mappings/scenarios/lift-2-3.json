@@ -1,0 +1,33 @@
+{
+  "name": "lift-2-3",
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/okean4-server/v1/events",
+    "basicAuthCredentials": {
+      "username": "test",
+      "password": "test"
+    },
+    "queryParameters": {
+      "block": {
+        "equalTo": "2"
+      },
+      "start": {
+        "absent": true
+      },
+      "end": {
+        "absent": true
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "bodyFileName": "scenarios/lift-2-3.json"
+  },
+  "priority": 1,
+  "scenarioName": "lift-2",
+  "requiredScenarioState": "step-3",
+  "newScenarioState": "step-4"
+}

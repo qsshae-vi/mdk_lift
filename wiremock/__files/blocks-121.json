@@ -1,23 +1,18 @@
-{
-  "name": "blocks-121",
-  "request": {
-    "method": "GET",
-    "urlPath": "/api/okean4-server/v1/blocks",
-    "basicAuthCredentials": {
-      "username": "test",
-      "password": "test"
-    },
-    "queryParameters": {
-      "parent": {
-        "equalTo": "121"
-      }
-    }
-  },
-  "response": {
-    "status": 200,
-    "headers": {
-      "Content-Type": "application/json; charset=utf-8"
-    },
-    "bodyFileName": "blocks-121.json"
+[
+  {
+    "id": 4,
+    "parent": "121",
+    "name": "ORION-0C7E4736-004",
+    "order": 1,
+    "macAddres": 1004,
+    "serverType": 3,
+    "blockStatus": 1,
+    "street": "Советская",
+    "house": "52",
+    "door": "1",
+    "blockInfo": "Лифт № 4",
+    "liftInfo": "ORION",
+    "notes": "",
+    "phone": ""
   }
-}
+]

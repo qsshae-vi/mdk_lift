@@ -1,23 +1,18 @@
-{
-  "name": "blocks-112",
-  "request": {
-    "method": "GET",
-    "urlPath": "/api/okean4-server/v1/blocks",
-    "basicAuthCredentials": {
-      "username": "test",
-      "password": "test"
-    },
-    "queryParameters": {
-      "parent": {
-        "equalTo": "112"
-      }
-    }
-  },
-  "response": {
-    "status": 200,
-    "headers": {
-      "Content-Type": "application/json; charset=utf-8"
-    },
-    "bodyFileName": "blocks-112.json"
+[
+  {
+    "id": 2,
+    "parent": "112",
+    "name": "ORION-43749884-002",
+    "order": 1,
+    "macAddres": 1002,
+    "serverType": 3,
+    "blockStatus": 1,
+    "street": "Ст. Димитрова",
+    "house": "57 \"А\"",
+    "door": "1",
+    "blockInfo": "Лифт № 2",
+    "liftInfo": "ORION",
+    "notes": "",
+    "phone": ""
   }
-}
+]
