@@ -1,0 +1,157 @@
+name: Flutter Tests
+
+on:
+  push:
+    branches: [autotests]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      # 1. Загружаем проект и устанавливаем зависимости
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.41.9"
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      # 2. Запускаем WireMock и ждём готовности сервера
+      - name: Start WireMock
+        id: wiremock
+        run: |
+          curl -fsSL --retry 3 https://repo.maven.apache.org/maven2/org/wiremock/wiremock-standalone/3.13.2/wiremock-standalone-3.13.2.jar -o wiremock/wiremock.jar
+          java -jar wiremock/wiremock.jar --root-dir wiremock --port 8089 --bind-address 127.0.0.1 &
+          curl -fsS --retry 15 --retry-delay 2 --retry-connrefused http://127.0.0.1:8089/__admin/mappings -o /dev/null
+
+      # 3. Тесты используют общий WireMock, поэтому запускаем их последовательно
+      - name: API and integration tests
+        run: flutter test test/api test/integration --concurrency=1 --coverage --reporter expanded
+
+      # 4. Включаем ускорение эмулятора, даже если упал один из тестов
+      - name: Enable KVM
+        id: kvm
+        if: "!cancelled() && steps.wiremock.outcome == 'success'"
+        run: sudo chmod 666 /dev/kvm
+
+      # 5. Временный файл запускает наши тесты и передаёт JSON до удаления приложения.
+      - name: Prepare UI tests
+        if: "!cancelled() && steps.kvm.outcome == 'success'"
+        run: |
+          cat > integration_test/ci_monitoring_test.dart <<'DART'
+          import 'dart:convert';
+          import 'dart:io';
+          import 'package:flutter_test/flutter_test.dart' show tearDownAll;
+          import 'monitoring_test.dart' as tests;
+
+          void main() {
+            tests.main();
+            tearDownAll(() async {
+              final dir = Directory('${Directory.systemTemp.path}/allure-results');
+              await for (final file in dir.list()) {
+                if (file is! File || !file.path.endsWith('.json')) continue;
+                final data = base64Encode(await file.readAsBytes());
+                // Короткие строки, чтобы Android не обрезал данные.
+                for (final part in RegExp('.{1,900}').allMatches(data)) {
+                  print('MDK_JSON ${file.uri.pathSegments.last} ${part[0]}');
+                }
+              }
+            });
+          }
+          DART
+
+      - name: UI tests
+        if: "!cancelled() && steps.kvm.outcome == 'success'"
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          disable-animations: true
+          script: flutter test integration_test/ci_monitoring_test.dart -d emulator-5554 --reporter expanded > ui.log 2>&1
+
+      # Сохраняем результаты даже при падении одного из тестов.
+      - name: Collect UI results
+        if: "!cancelled() && steps.kvm.outcome == 'success'"
+        run: |
+          grep -v 'MDK_JSON ' ui.log || true
+          mkdir -p ui-results allure-results
+          sed -n 's/^.*MDK_JSON //p' ui.log | while read -r name data; do
+            [[ "$name" =~ ^[a-zA-Z0-9._-]+\.json$ ]] || exit 1
+            printf '%s' "$data" | base64 -d >> "ui-results/$name"
+          done
+          for file in ui-results/*-result.json; do
+            jq -e '.uuid and .status' "$file" >/dev/null
+          done
+          cp -r ui-results/. allure-results/
+
+      # 6. Процент покрытия строк для API и интеграционных тестов
+      - name: Coverage
+        if: "!cancelled() && steps.wiremock.outcome == 'success'"
+        run: |
+          awk -F, '/^DA:/ {total++; if ($2 > 0) hit++}
+            END {
+              if (!total) exit 1
+              printf "Покрытие строк — %.1f%% (%d из %d)\n\n", 100*hit/total, hit, total
+            }' coverage/lcov.info >> "$GITHUB_STEP_SUMMARY"
+
+      # 7. История предыдущих запусков этого коммита
+      - uses: actions/cache/restore@v4
+        if: "!cancelled()"
+        with:
+          path: report/history
+          key: qa-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: qa-${{ github.sha }}-
+
+      # 8. Сначала получаем статистику Allure, затем HTML для открытия в браузере
+      - name: Allure
+        id: allure
+        if: "!cancelled()"
+        run: |
+          ls allure-results/*-result.json
+          if [ -d report/history ]; then cp -r report/history allure-results/; fi
+          npx --yes allure-commandline@2.34.1 generate allure-results --clean -o report
+          npx --yes allure-commandline@2.34.1 generate allure-results --clean --single-file -o html
+
+      # 9. Сохраняем историю даже после падения тестов
+      - uses: actions/cache/save@v4
+        if: "!cancelled() && steps.allure.outcome == 'success'"
+        with:
+          path: report/history
+          key: qa-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      # 10. Успешность текущего запуска и нестабильные тесты по истории
+      - name: Stability
+        if: "!cancelled() && steps.allure.outcome == 'success'"
+        run: |
+          jq -r '.statistic | "- Успешно — \(.passed) из \(.total - .skipped)"' report/widgets/summary.json >> "$GITHUB_STEP_SUMMARY"
+          jq -r '
+            [.[] | .statistic | select(.passed + .failed + .broken >= 2)] as $repeated |
+            [$repeated[] | select(.passed > 0 and (.failed + .broken) > 0)] as $flaky |
+            if ($repeated | length) == 0 then "- Для оценки стабильности повторите запуск"
+            else "- Нестабильные тесты — \($flaky | length) из \($repeated | length)"
+            end' report/history/history.json >> "$GITHUB_STEP_SUMMARY"
+
+      # 11. Один архив с отчётом и данными покрытия
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MDKLift-QA-${{ github.run_attempt }}
+          path: |
+            html/index.html
+            coverage/lcov.info
+          if-no-files-found: error

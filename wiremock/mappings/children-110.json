@@ -1,0 +1,23 @@
+{
+  "name": "children-110",
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/okean4-server/v1/children",
+    "queryParameters": {
+      "parent": {
+        "equalTo": "110"
+      }
+    },
+    "basicAuthCredentials": {
+      "username": "test",
+      "password": "test"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "bodyFileName": "children-110.json"
+  }
+}

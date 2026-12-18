@@ -20,6 +20,8 @@ class OkeanEventsSyncService {
   final ValueNotifier<bool> isServerAvailable = ValueNotifier(false);
 
   bool _isSyncing = false;
+  bool _structureLoaded = false; // для единоразовой загрузки иерархии
+  Set<int> _elevatorIds = {};
 
   OkeanEventsSyncService({
     required this.api,
@@ -47,51 +49,64 @@ class OkeanEventsSyncService {
         return;
       }
 
-    //  await syncStructure();
+      if (!_structureLoaded) {
+        await syncStructure();
+        _structureLoaded = true;
+      }
       await syncCurrentEvents();
 
       isServerAvailable.value = true;
-    } catch (e) {
+    } catch (e, stackTrace) {
+      debugPrint('Ошибка синхронизации: $e');
+      debugPrintStack(stackTrace: stackTrace);
       isServerAvailable.value = false;
     } finally {
       _isSyncing = false;
     }
   }
 
-  // Future<void> syncStructure() async {
-  //   final rootJson = await api.rootGroup();
-  //   final rootId = rootJson['id'] as int;
+  Future<void> syncStructure() async {
+    final rootJson = await api.rootGroup();
+    final rootId = rootJson['id'] as int;
 
-  //   final receivedIds = <int>{};
+    final receivedIds = <int>{};
 
-  //   await _loadGroupRecursively(rootId, receivedIds);   // обход всех групп от корневой группы
+    await _loadGroupRecursively(
+      rootId,
+      receivedIds,
+    ); // обход всех групп от корневой группы
 
-  //   await elevatorsDao.hideNotReceivedElevators(receivedIds);   // скрываем все лифты, которые не вернулись пользователю
-  // }
+    _elevatorIds = receivedIds;
+  }
 
-  // Future<void> _loadGroupRecursively(int groupId, Set<int> receivedIds) async {
-  //   final blocksJson = await api.blocks(parent: groupId);   // лифты текущей группы
+  Future<void> _loadGroupRecursively(int groupId, Set<int> receivedIds) async {
+    final blocksJson = await api.blocks(
+      parent: groupId,
+    ); // лифты текущей группы
 
-  //   for (final blockJson in blocksJson) {
-  //     final blockId = blockJson['id'] as int;
+    for (final blockJson in blocksJson) {
+      final blockId = blockJson['id'] as int;
+      receivedIds.add(blockId);
+    }
 
-  //     receivedIds.add(blockId);
+    final childrenJson = await api.children(
+      parent: groupId,
+    ); // получаем дочерние группы (если есть)
 
-  //     await elevatorsDao.upsertFromOkeanBlock(blockJson);   // сохранили/обновили в БД
-  //   }
-
-  //   final childrenJson = await api.children(parent: groupId);  // получаем дочерние группы (если есть)
-
-  //   for (final childJson in childrenJson) {
-  //     final childId = childJson['id'] as int;
-  //     await _loadGroupRecursively(childId, receivedIds);
-  //   }
-  // }
+    for (final childJson in childrenJson) {
+      final childId = childJson['id'] as int;
+      await _loadGroupRecursively(childId, receivedIds);
+    }
+  }
 
   Future<void> syncCurrentEvents() async {
     final elevators = await elevatorsDao.getElevators();
 
     for (final elevator in elevators) {
+      // Пропускаем лифты, отсутствующие в структуре сервера
+      if (!_elevatorIds.contains(elevator.elevatorId)) {
+        continue;
+      }
       // для каждого лифта раз в 10 секунд получаем текущие события от сервера
       final rawEvents = await api.events(block: elevator.elevatorId);
 

@@ -1,0 +1,14 @@
+{
+  "name": "unauthorized",
+  "priority": 10,
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/api/okean4-server/v1/(rootGroup|children|blocks|events)"
+  },
+  "response": {
+    "status": 401,
+    "headers": {
+      "WWW-Authenticate": "Basic realm=\"Okean\""
+    }
+  }
+}   

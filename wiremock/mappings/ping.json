@@ -1,0 +1,12 @@
+{
+  "name": "ping",
+  "scenarioName": "server",
+  "requiredScenarioState": "Started",
+  "request": {
+    "method": "GET",
+    "url": "/api/okean4-server/v1/ping"
+  },
+  "response": {
+    "status": 200
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "children-empty",
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/okean4-server/v1/children",
+    "queryParameters": {
+      "parent": {
+        "matches": "111|112|113|121|122"
+      }
+    },
+    "basicAuthCredentials": {
+      "username": "test",
+      "password": "test"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "bodyFileName": "empty.json"
+  }
+}

@@ -1,0 +1,34 @@
+[
+  {
+    "id": 5,
+    "parent": "122",
+    "name": "LD-36456-1234",
+    "order": 1,
+    "macAddres": 1005,
+    "serverType": 3,
+    "blockStatus": 1,
+    "street": "Дуки",
+    "house": "47/1",
+    "door": "1",
+    "blockInfo": "Лифт № 5",
+    "liftInfo": "SODIMAS VM Speed",
+    "notes": "",
+    "phone": ""
+  },
+  {
+    "id": 7,
+    "parent": "122",
+    "name": "BR-007",
+    "order": 2,
+    "macAddres": 1007,
+    "serverType": 3,
+    "blockStatus": 1,
+    "street": "Дуки",
+    "house": "47/1",
+    "door": "1",
+    "blockInfo": "Лифт № 7",
+    "liftInfo": "KONE MonoSpace",
+    "notes": "",
+    "phone": ""
+  }
+]

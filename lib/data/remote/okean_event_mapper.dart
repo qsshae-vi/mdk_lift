@@ -11,7 +11,7 @@ class OkeanEventMapper {
   Future<ElevatorEvent> map(OkeanEventDto dto) async {
     final eventId = dto.code.toRadixString(16).toUpperCase().padLeft(2, '0');
 
-    debugPrint('API code=${dto.code} -> eventId=$eventId');
+    // debugPrint('API code=${dto.code} -> eventId=$eventId');
 
     final event = await eventTypesDao.getEventById(eventId);
 

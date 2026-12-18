@@ -1,0 +1,18 @@
+[
+  {
+    "id": 4,
+    "parent": "121",
+    "name": "ORION-0C7E4736-004",
+    "order": 1,
+    "macAddres": 1004,
+    "serverType": 3,
+    "blockStatus": 1,
+    "street": "Советская",
+    "house": "52",
+    "door": "1",
+    "blockInfo": "Лифт № 4",
+    "liftInfo": "ORION",
+    "notes": "",
+    "phone": ""
+  }
+]

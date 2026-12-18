@@ -1,0 +1,18 @@
+[
+  {
+    "id": 2,
+    "parent": "112",
+    "name": "ORION-43749884-002",
+    "order": 1,
+    "macAddres": 1002,
+    "serverType": 3,
+    "blockStatus": 1,
+    "street": "Ст. Димитрова",
+    "house": "57 \"А\"",
+    "door": "1",
+    "blockInfo": "Лифт № 2",
+    "liftInfo": "ORION",
+    "notes": "",
+    "phone": ""
+  }
+]

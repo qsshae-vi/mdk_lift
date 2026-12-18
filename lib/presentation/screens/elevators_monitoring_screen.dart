@@ -284,7 +284,9 @@ class _ElevatorsMonitoringState extends State<ElevatorsMonitoring> {
                               height: 35,
                             ),
                             title: Text(elEv.name),
-                            subtitle: Text("Категория: ${elEv.category}, приоритет: ${elEv.priority}"),
+                            subtitle: Text(
+                              "Категория: ${elEv.category}, приоритет: ${elEv.priority}",
+                            ),
                           );
                         }).toList(),
                       ),
@@ -353,9 +355,9 @@ class _ElevatorsMonitoringState extends State<ElevatorsMonitoring> {
               return GridView.builder(
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: chooseCrossAxisCount(context),
-                  crossAxisSpacing: 12, //между колонками
-                  mainAxisSpacing: 12, //между строками
-                  childAspectRatio: 2.2, //соотношение ширины к высоте
+                  crossAxisSpacing: 12, // между колонками
+                  mainAxisSpacing: 12, // между строками
+                  mainAxisExtent: 180, // высота карточки
                 ),
                 controller: _scrollController,
 
@@ -379,7 +381,8 @@ class _ElevatorsMonitoringState extends State<ElevatorsMonitoring> {
                               elevator: elevator,
                               activeRepository: widget.activeRepository,
                               historyRepository: widget.historyRepository,
-                              okeanEventsSyncService: widget.okeanEventsSyncService,
+                              okeanEventsSyncService:
+                                  widget.okeanEventsSyncService,
                             ),
                           ),
                         );

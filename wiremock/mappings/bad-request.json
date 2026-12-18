@@ -1,0 +1,15 @@
+{
+  "name": "bad-request",
+  "priority": 8,
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/api/okean4-server/v1/(children|blocks|events)",
+    "basicAuthCredentials": {
+      "username": "test",
+      "password": "test"
+    }
+  },
+  "response": {
+    "status": 400
+  }
+}

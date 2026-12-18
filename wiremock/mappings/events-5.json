@@ -1,0 +1,29 @@
+{
+  "name": "events-5",
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/okean4-server/v1/events",
+    "basicAuthCredentials": {
+      "username": "test",
+      "password": "test"
+    },
+    "queryParameters": {
+      "block": {
+        "equalTo": "5"
+      },
+      "start": {
+        "absent": true
+      },
+      "end": {
+        "absent": true
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "bodyFileName": "events-5.json"
+  }
+}

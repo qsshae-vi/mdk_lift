@@ -18,7 +18,7 @@ class DioOkeanApiClient implements OkeanApi {
            connectTimeout: const Duration(seconds: 10),
            receiveTimeout: const Duration(seconds: 30), // 30 секунд ждём ответ
            headers: {
-             '  ':
+             'Authorization':
                  'Basic ${base64Encode(utf8.encode('$login:$password'))}',
            },
          ),
