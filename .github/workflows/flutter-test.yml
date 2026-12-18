@@ -49,24 +49,55 @@ jobs:
         if: "!cancelled() && steps.wiremock.outcome == 'success'"
         run: sudo chmod 666 /dev/kvm
 
-      # 5. Забираем результаты с Android до выключения эмулятора
+      # 5. Временный файл запускает наши тесты и передаёт JSON до удаления приложения.
+      - name: Prepare UI tests
+        if: "!cancelled() && steps.kvm.outcome == 'success'"
+        run: |
+          cat > integration_test/ci_monitoring_test.dart <<'DART'
+          import 'dart:convert';
+          import 'dart:io';
+          import 'package:flutter_test/flutter_test.dart' show tearDownAll;
+          import 'monitoring_test.dart' as tests;
+
+          void main() {
+            tests.main();
+            tearDownAll(() async {
+              final dir = Directory('${Directory.systemTemp.path}/allure-results');
+              await for (final file in dir.list()) {
+                if (file is! File || !file.path.endsWith('.json')) continue;
+                final data = base64Encode(await file.readAsBytes());
+                // Короткие строки, чтобы Android не обрезал данные.
+                for (final part in RegExp('.{1,900}').allMatches(data)) {
+                  print('MDK_JSON ${file.uri.pathSegments.last} ${part[0]}');
+                }
+              }
+            });
+          }
+          DART
+
       - name: UI tests
         if: "!cancelled() && steps.kvm.outcome == 'success'"
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
-          emulator-port: 5554
           arch: x86_64
           disable-animations: true
-          script: |
-            mkdir -p ui-results
-            flutter test integration_test/monitoring_test.dart -d emulator-5554 --reporter expanded || touch ui-failed
-            adb exec-out run-as ru.essan.mdklift tar -cf - -C code_cache/allure-results . > ui.tar
-            tar -xf ui.tar -C ui-results
-            ls ui-results/*-result.json
-            mkdir -p allure-results
-            cp -r ui-results/. allure-results/
-            test ! -f ui-failed
+          script: flutter test integration_test/ci_monitoring_test.dart -d emulator-5554 --reporter expanded > ui.log 2>&1
+
+      # Сохраняем результаты даже при падении одного из тестов.
+      - name: Collect UI results
+        if: "!cancelled() && steps.kvm.outcome == 'success'"
+        run: |
+          grep -v 'MDK_JSON ' ui.log || true
+          mkdir -p ui-results allure-results
+          sed -n 's/^.*MDK_JSON //p' ui.log | while read -r name data; do
+            [[ "$name" =~ ^[a-zA-Z0-9._-]+\.json$ ]] || exit 1
+            printf '%s' "$data" | base64 -d >> "ui-results/$name"
+          done
+          for file in ui-results/*-result.json; do
+            jq -e '.uuid and .status' "$file" >/dev/null
+          done
+          cp -r ui-results/. allure-results/
 
       # 6. Процент покрытия строк для API и интеграционных тестов
       - name: Coverage
